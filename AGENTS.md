@@ -7,7 +7,7 @@
 
 Self-signed **dev-сертификат** + **dev-CA** для WebTransport (HTTPS / TLS 1.3).
 Необходим для браузера (secure context) и для H3/QUIC-edge (серверная сторона, решение
-(a) — см. `server/AGENTS.md`).
+(a) — см. [server/AGENTS.md](../server/AGENTS.md)).
 
 **ВНИМАНИЕ**: всё в этом репо — **dev-only**. Не использовать в проде, не под реальные
 домены, наружу не выставлять.
@@ -117,7 +117,7 @@ node make-certs.mjs
        -extfile <путь-к-cnf> \
        -out leaf/leaf.pem`
    - Удалить `leaf/csr.pem` и `<путь-к-cnf>` (временные артефакты).
-5. Вывести чеклист: сертификаты на месте, SAN правильный, импортировать CA в браузер.
+4. Вывести чеклист: сертификаты на месте, SAN правильный, импортировать CA в браузер.
 
 > Точные флаги `openssl` — сверять с `openssl req --help` и `openssl x509 --help`.
 > Корневой [../AGENTS.md](../AGENTS.md) §4 — ссылки на каноны (WebTransport spec).
@@ -139,5 +139,5 @@ node make-certs.mjs
 - [ ] `ca/ca.pem` имеет CA:TRUE; keyCertSign.
 - [ ] `README.md` с процедурой импорта CA в хранилище Windows и проверкой.
 - [ ] Яндекс Browser → `https://localhost:9443` — secure context, WebTransport доступен.
-- [ ] `git status` — ключи не в untracked (локально), или редек — **private**.
+- [ ] `git status` — ключи не в untracked (локально), либо репо — **private**.
 - [ ] Первый коммит сделан (README + `make-certs.mjs` уже в репо).
