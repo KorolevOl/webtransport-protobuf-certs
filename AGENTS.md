@@ -53,7 +53,7 @@ certs/
 
 ```bash
 cd certs
-git status              # репо уже init (2026-08-26), 0 коммитов
+git status              # репо уже init'd; на HEAD — AGENTS.md + .gitignore; make-certs.mjs ещё нет
 
 # Генерация (идемпотентно):
 node make-certs.mjs
