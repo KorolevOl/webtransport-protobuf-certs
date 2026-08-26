@@ -6,6 +6,10 @@
 *.csr
 *.srl
 
+# hermetic openssl-конфиг — РЕГЕНЕРИРУЕТСЯ make-certs.mjs при каждом запуске
+# (не коммитим: контент пишется скриптом, a tracked-файл был бы ложным «источником»)
+/openssl.cnf
+
 # ============================================================
 # IDEs and editors — SHARED canonical block (identical in root +
 # proto/ + web/ + server/ + certs/ of this workspace). Keep in sync.

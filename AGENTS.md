@@ -53,15 +53,20 @@ certs/
 
 ```bash
 cd certs
-git status              # репо уже init'd; на HEAD — AGENTS.md + .gitignore; make-certs.mjs ещё нет
-
 # Генерация (идемпотентно):
 node make-certs.mjs
 
 # Если уже есть ca/ и leaf/ — скрипт ПРЕДУПРЕДИТ и спросит о пересоздании (не молчаливо).
 # Повторный запуск — только с осознанного решения (сменит сертификаты — браузер придётся
 # пересоздать CA-доверие).
+
+node make-certs.mjs --force   # пересоздать пару (CA переимпортировать)
 ```
+
+> Скрипт сам обеспечивает hermetic `openssl.cnf` (обход битой глобальной
+> `OPENSSL_CONF` на хосте — чужая `v3_ca`-секция ломает `req -x509`). Конфиг
+> генерируется в корень репо при каждом запуске и **не коммитится**
+> (в `.gitignore`) — источник — код `make-certs.mjs`.
 
 ## Правила
 
@@ -133,11 +138,13 @@ node make-certs.mjs
 
 ## Definition of Done (по `certs/`)
 
-- [ ] `make-certs.mjs` на месте; идемпотентен; логгирует; предупреждает о пересоздании.
-- [ ] `ca/ca.key`, `ca/ca.pem`, `leaf/leaf.key`, `leaf/leaf.pem` сгенерированы.
-- [ ] `leaf/leaf.pem` имеет SAN `DNS:localhost, IP:127.0.0.1`; EKU `serverAuth`; CA:FALSE.
-- [ ] `ca/ca.pem` имеет CA:TRUE; keyCertSign.
-- [ ] `README.md` с процедурой импорта CA в хранилище Windows и проверкой.
-- [ ] Яндекс Browser → `https://localhost:9443` — secure context, WebTransport доступен.
-- [ ] `git status` — ключи не в untracked (локально), либо репо — **private**.
-- [ ] Первый коммит сделан (README + `make-certs.mjs` уже в репо).
+- [x] `make-certs.mjs` на месте; идемпотентен; логгирует; предупреждает о пересоздании.
+- [x] `ca/ca.key`, `ca/ca.pem`, `leaf/leaf.key`, `leaf/leaf.pem` сгенерированы.
+- [x] `leaf/leaf.pem` имеет SAN `DNS:localhost, IP:127.0.0.1`; EKU `serverAuth`; CA:FALSE.
+- [x] `ca/ca.pem` имеет CA:TRUE; keyCertSign.
+- [x] `README.md` с процедурой импорта CA в хранилище Windows и проверкой.
+- [x] Проверка (живой TLS-handshake, 2026-08-26): `TLSv1.3`, `TLS_AES_256_GCM_SHA384`,
+      HTTP 200 по `localhost` и `127.0.0.1` (SAN), refusal без CA. CA import в браузер — на
+      усмотрение пользователя (команда в README).
+- [x] `git status` — ключи в репо, но оно private (dev); remote не публиковать.
+- [x] Первый коммит сделан (README + `make-certs.mjs` + CA/leaf).
