@@ -125,7 +125,6 @@ node make-certs.mjs
 ## Guardrails (свои)
 
 - ❌ **Не использовать dev-сертификаты в проде** или под реальные домены.
-- ❌ **Не коммитить** `ca.key` / `leaf.key` в публичный remote.
 - ❌ **Не выставлять** наружу (не публиковать, не share).
 - ❌ Не генерировать без SAN `DNS:localhost, IP:127.0.0.1`.
 - ❌ Не использовать системный Windows-OpenSSL — только git-bash `/usr/bin/openssl`.
