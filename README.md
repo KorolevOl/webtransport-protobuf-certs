@@ -1,8 +1,8 @@
-# certs/ — dev TLS-сертификаты (CA + leaf) для WebTransport
+# webtransport-protobuf-certs/ — dev TLS-сертификаты (CA + leaf) для WebTransport
 
 Dev-only самоподписанный CA + серверные сертификаты для **WebTransport**
 (HTTPS / TLS 1.3 поверх QUIC). Нужны браузеру (secure context `https://…:9443`)
-и H3/QUIC-edge (серверная сторона — решение (a), [server/AGENTS.md](../server/AGENTS.md)).
+и H3/QUIC-edge (серверная сторона — решение (a), [webtransport-protobuf-nodejs-server/AGENTS.md](../webtransport-protobuf-nodejs-server/AGENTS.md)).
 
 > **ВНИМАНИЕ**: всё здесь — **DEV-ONLY**. Не использовать в проде, не под реальные
 > домены, наружу не выставлять. `ca.key`/`leaf.key` — приватные секреты.
@@ -18,7 +18,7 @@ handshake — QUIC/H3-стек Chromium проверяет **иначе**. Бе�
 (маскируется как голый `WebTransportError: Opening handshake failed`).
 
 Go-клиент (`webtransport-go`) этих ограничений **НЕ имеет** — и потому проходит там,
-где браузер падает. Это не дефект edge/Node, а требование браузера.
+где браузер падает. Это не дефект webtransport-protobuf-go-edge/Node, а требование браузера.
 
 | # | Требование (браузер) | Как удовлетворяем |
 |---|---|---|
@@ -33,8 +33,8 @@ openssl x509 -in leaf-short/leaf.pem -outform DER | sha256sum
 # → e5ccd324bfe0c1072d4475bd43504195d37aad9595ddd33262ce574f3d18a150   (текущий leaf-short)
 ```
 
-Как он используется на клиенте (рабочая референс-реализация — `edge/wt-e2e.html`,
-`edge/wt-pinning-test.html` в корне workspace):
+Как он используется на клиенте (рабочая референс-реализация — `webtransport-protobuf-go-edge/wt-e2e.html`,
+`webtransport-protobuf-go-edge/wt-pinning-test.html` в корне workspace):
 
 ```js
 const pin = new Uint8Array([ // 32 байта = hex-хэш выше
@@ -76,7 +76,7 @@ leaf-short/          # «короткий» лист — ТОЛЬКО для б�
 Разница — только в сроке действия и назначении (см. таблицу выше).
 
 > Почему два листа: pinning API браузера требует короткий срок. `leaf-short/` — тот
-> единственный, с которым `edge/wt-e2e.html` прошёл 9/9 в реальном Яндексе. Когда
+> единственный, с которым `webtransport-protobuf-go-edge/wt-e2e.html` прошёл 9/9 в реальном Яндексе. Когда
 > `leaf-short/` истечёт (5 дней) — перегенерировать новый (см. «Переиздание») и
 > пересчитать pin-хэш.
 
@@ -135,7 +135,7 @@ certutil -addstore -user "Trusted Root Certification Authorities" ca/ca.pem
 ```
 
 **Или GUI:** `trustcfg.msc` → «Доверенные корневые центры сертификации»
-→ «Действия» → Импорт → подобрать `certs/ca/ca.pem`.
+→ «Действия» → Импорт → подобрать `webtransport-protobuf-certs/ca/ca.pem`.
 
 Проверить: `certutil -store -user "TrustedRootCA" oleg-dev-CA`.
 
@@ -167,5 +167,5 @@ openssl verify -CAfile ca/ca.pem leaf-short/leaf.pem   # → OK
 
 **Короткий лист для браузера** — перегенерировать `leaf-short/` (когда истекут 5 дней),
 пересчитать `SHA-256(leaf-short/leaf.pem DER)` и обновить его в `serverCertificateHashes`
-к клиента (`edge/wt-e2e.html`, `edge/wt-pinning-test.html`). Edge поднимается с:
-`AWP_EDGE_CERT=certs/leaf-short/leaf.pem AWP_EDGE_KEY=certs/leaf-short/leaf.key`.
+к клиента (`webtransport-protobuf-go-edge/wt-e2e.html`, `webtransport-protobuf-go-edge/wt-pinning-test.html`). Edge поднимается с:
+`AWP_EDGE_CERT=webtransport-protobuf-certs/leaf-short/leaf.pem AWP_EDGE_KEY=webtransport-protobuf-certs/leaf-short/leaf.key`.

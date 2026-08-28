@@ -1,13 +1,13 @@
-# AGENTS.md — certs/ (репо #4: TLS-сертификаты + генерация)
+# AGENTS.md — webtransport-protobuf-certs/ (репо #4: TLS-сертификаты + генерация)
 
-> Правила конкретного подрепо **`certs/`**. Общие workspace-правила — в корневом
+> Правила конкретного подрепо **`webtransport-protobuf-certs/`**. Общие workspace-правила — в корневом
 > [../AGENTS.md](../AGENTS.md). Приоритет: этот файл + корневой.
 
 ## Назначение
 
 Self-signed **dev-сертификат** + **dev-CA** для WebTransport (HTTPS / TLS 1.3).
 Необходим для браузера (secure context) и для H3/QUIC-edge (серверная сторона, решение
-(a) — см. [server/AGENTS.md](../server/AGENTS.md)).
+(a) — см. [webtransport-protobuf-nodejs-server/AGENTS.md](../webtransport-protobuf-nodejs-server/AGENTS.md)).
 
 **ВНИМАНИЕ**: всё в этом репо — **dev-only**. Не использовать в проде, не под реальные
 домены, наружу не выставлять.
@@ -15,7 +15,7 @@ Self-signed **dev-сертификат** + **dev-CA** для WebTransport (HTTPS
 ## Раскладка
 
 ```
-certs/
+webtransport-protobuf-certs/
 ├── .git/
 ├── AGENTS.md            # этот файл
 ├── README.md            # назначение; как импортировать CA в хранилище Windows; как проверить
@@ -76,8 +76,8 @@ node make-certs.mjs --force   # пересоздать пару (CA переим
   (создаёт / пересоздаёт); при повторном запуске — предупреждение.
 - `openssl` — из **Git for Windows** (git-bash, `/usr/bin/openssl`); системный
   Windows-OpenSSL НЕ предполагать.
-- **ALPN `h3`** — объявляется **H3/QUIC-edge** (`server/`), НЕ сертификатом.
-  Сертификат не несёт ALPN. Фиксируется в `proto/PROTOCOL.md`.
+- **ALPN `h3`** — объявляется **H3/QUIC-edge** (`webtransport-protobuf-nodejs-server/`), НЕ сертификатом.
+  Сертификат не несёт ALPN. Фиксируется в `webtransport-protobuf-proto/PROTOCOL.md`.
 - **mTLS** для WebTransport **НЕ требуется**; клиентские сертификаты — опциональный
   флаг (`--with-client`) на будущее, по умолчанию **НЕ выпускаются**.
 - `ca.key` / `leaf.key` — **секреты**, хранятся локально. Не коммитить в публичный remote.
@@ -86,14 +86,14 @@ node make-certs.mjs --force   # пересоздать пару (CA переим
 
 ## Импортировать CA в хранилище Windows (кратко)
 
-1. `certs/ca/ca.pem` → конвертировать в `.crt` (или использовать как есть, Windows
+1. `webtransport-protobuf-certs/ca/ca.pem` → конвертировать в `.crt` (или использовать как есть, Windows
    понимает PEM).
 2. `certutil -addstore root <имя-ca.crt>` (admin) **ИЛИ** `trustcfg.msc` →
    «Доверенные корневые центры сертификации» → Import.
 3. Проверка: Яндекс Browser → `https://localhost:9443` — должен быть **secure context**
    (челка, без «Not Secure»). Если нет — CA не импортирован или SAN не совпадает.
 
-**Полная процедура** — в `certs/README.md` (сгенерировать при первом запуске).
+**Полная процедура** — в `webtransport-protobuf-certs/README.md` (сгенерировать при первом запуске).
 
 ## Команды — продолжение (в `make-certs.mjs`)
 
@@ -136,7 +136,7 @@ node make-certs.mjs --force   # пересоздать пару (CA переим
 - ❌ Не поднимать **mTLS** по умолчанию — только явный флаг.
 - ⚠️ Повторный запуск `make-certs.mjs` **пересоздаёт** пару — предупреждение обязательно.
 
-## Definition of Done (по `certs/`)
+## Definition of Done (по `webtransport-protobuf-certs/`)
 
 - [x] `make-certs.mjs` на месте; идемпотентен; логгирует; предупреждает о пересоздании.
 - [x] `ca/ca.key`, `ca/ca.pem`, `leaf/leaf.key`, `leaf/leaf.pem` сгенерированы.
